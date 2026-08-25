@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Organza Veils — демо блока</title>
+<style>
+  :root {
+    --paper: #f8f6e9;
+    --panel: #e9e8d8;
+    --ink: #4a4c46;
+  }
+  * { margin: 0; box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font: 300 16px/1.5 Georgia, serif; }
+  h2 { font-weight: 300; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; padding: 3rem 1rem 1rem; }
+  p.hint { text-align: center; opacity: 0.6; padding-bottom: 2rem; }
+
+  /* Пресет 1: сцена — вуали висят в кадре (как «Слои чувств»). */
+  .scene {
+    position: relative;
+    height: 60vh;
+    background: linear-gradient(160deg, #f3ead9, #d9d3bd 60%, #b9b49c);
+    overflow: hidden;
+  }
+
+  /* Пресет 2: полоса-подвал — полотно вдоль нижней кромки (как у цитаты). */
+  .strip-wrap { position: relative; height: 55vh; }
+  .strip-content { position: relative; z-index: 1; text-align: center; padding-top: 12vh; }
+  .strip {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: clamp(16rem, 42vh, 24rem);
+    pointer-events: none;
+  }
+  .after { height: 20vh; background: var(--panel); }
+</style>
+</head>
+<body>
+
+<h2>Сцена: самостоятельные лоскуты</h2>
+<p class="hint">кремовая — материал «летящей органзы», зелёная — родной вид</p>
+<div class="scene" id="scene"></div>
+
+<h2>Полоса-подвал: единое полотно</h2>
+<p class="hint">три лоскута с общей фазой, якорь по верху ткани, низ уходит за кромку</p>
+<div class="strip-wrap">
+  <div class="strip-content">Контент блока — поверх полотна.</div>
+  <div class="strip" id="strip"></div>
+</div>
+<div class="after"></div>
+
+<script type="module">
+  import { initOrganzaVeils, FABRIC } from './organza-veils.js'
+
+  // Пресет «сцена»: раскладка из «Слоёв чувств» Venkova.psy.
+  initOrganzaVeils(document.getElementById('scene'), {
+    veils: [
+      { src: './veil-1.webp', w: 0.41, angle: -0.052, left: 0.06, top: 0.125, dy: -50,
+        fabric: FABRIC['veil-1'], opacity: 0.97, phase: 0, drift: 0.5,
+        mat: [0.3, 0.95, 0.5, 0.92], flow: 0 },
+      { src: './veil-2.webp', w: 0.4, angle: 0.052, right: 0.04, top: 0.285, dy: 100,
+        fabric: FABRIC['veil-2'], opacity: 0.98, phase: 2.1, drift: 0.5,
+        mat: [1, 1, 0, 1], flow: 0 },
+    ],
+  })
+
+  // Пресет «полоса»: утверждённое полотно у цитаты Venkova.psy.
+  initOrganzaVeils(document.getElementById('strip'), {
+    phase: 0.9,
+    veils: [
+      { src: './veil-1.webp', w: 0.7, left: -0.22, top: 0.1, angle: -0.06, squash: 0.85, flip: true,
+        fabric: FABRIC['veil-1'], tint: [1.0, 0.995, 0.975], opacity: 1.0, drift: 0.22,
+        mat: [0.1, 0.72, 0.62, 0.98] },
+      { src: './veil-2.webp', w: 0.66, right: -0.1, top: 0.095, angle: 0.06, squash: 0.85,
+        fabric: FABRIC['veil-2'], tint: [1.02, 1.0, 0.975], opacity: 1.0, drift: 0.22,
+        mat: [0.1, 0.72, 0.62, 0.98] },
+      { src: './veil-1.webp', w: 0.6, left: 0.24, top: 0.64, angle: 0.03, squash: 0.75, flip: true,
+        fabric: FABRIC['veil-1'], tint: [1.0, 0.995, 0.975], opacity: 0.85, drift: 0.22,
+        mat: [0.1, 0.72, 0.62, 0.98] },
+    ],
+  })
+</script>
+</body>
+</html>
