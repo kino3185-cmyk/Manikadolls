@@ -1,0 +1,1114 @@
+:root {
+  --paper: #f4efe8;
+  --ink: #3a352f;
+  --ink-soft: #6d655b;
+  --line: rgba(58, 53, 47, 0.14);
+  --on-photo: #ffffff;
+  --on-photo-soft: rgba(255, 255, 255, 0.78);
+  --accent: #b98f6b;
+  --accent-warm: #e6c9b4;
+  --glass: rgba(255, 255, 255, 0.72);
+
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-text: "Manrope", system-ui, -apple-system, sans-serif;
+
+  --r-pill: 999px;
+  --shell: min(100% - 2.5rem, 84rem);
+
+  --drop-bg: #302c28;
+  --drop-text: #f8f1e9;
+  --drop-muted: rgba(248, 241, 233, 0.68);
+  --drop-line: rgba(248, 241, 233, 0.18);
+  --drop-panel: rgba(255, 255, 255, 0.055);
+  --drop-accent: #e6c9b4;
+  --drop-accent-ink: #3a352f;
+  --drop-radius-lg: 2rem;
+  --drop-radius-md: 1.25rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.shell {
+  width: var(--shell);
+  margin-inline: auto;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+  color: var(--on-photo);
+  /* Общая точка схода для обоих слоёв снимка: поворот от курсора должен
+     считаться одинаково, иначе вырезанный передний план съедет с фоном */
+  perspective: 1400px;
+}
+
+
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero__bg img,
+.hero__fg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Кадр горизонтальный: на узких экранах держим центр композиции, иначе кукол срезает */
+  object-position: 50% 62%;
+  /* Запас под параллакс: без него сдвиг и поворот обнажают край кадра.
+     Держим минимальный: каждый процент масштаба срезает низ кадра,
+     а там ступни кукол. Под него же ужата и амплитуда параллакса */
+  scale: 1.06;
+}
+
+.hero__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(46, 40, 34, 0.32) 0%, rgba(46, 40, 34, 0) 32%),
+    linear-gradient(0deg, rgba(46, 40, 34, 0.28) 0%, rgba(46, 40, 34, 0) 40%);
+}
+
+/* Вуали летят перед фоном, но за куклами: слой ложится между снимком и вырезом */
+.veils {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Появляются последними, проявлением. Сдвиг не берём: полотно едет по кадру
+   жёстким листом, и это читается не как ткань, а как приставленный кусок */
+.veils__side {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease-out;
+}
+
+/* Правое чуть позже левого: так они не вспыхивают разом */
+.veils__side--right {
+  transition-delay: 0.3s;
+}
+
+.veils__side.is-shown {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veils__side {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+.hero__fg {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+
+.hero__inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-block: 1.75rem 0;
+}
+
+.topbar {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.brand__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.brand__tagline {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--on-photo-soft);
+}
+
+.announce {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.announce__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-warm);
+}
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.5rem;
+}
+
+.menu {
+  display: flex;
+  gap: 1.4rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+.menu__link {
+  position: relative;
+  padding-block: 0.35rem;
+  white-space: nowrap;
+  color: var(--on-photo-soft);
+  transition: color 0.2s ease;
+}
+
+.menu__link:hover {
+  color: var(--on-photo);
+}
+
+.menu__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transition: right 0.25s ease;
+}
+
+.menu__link:hover::after {
+  right: 0;
+}
+
+.icons {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.icons__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--on-photo);
+  transition: background-color 0.2s ease;
+}
+
+.icons__button:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.icons__badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 16px;
+  height: 16px;
+  padding-inline: 4px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.icons__burger {
+  display: none;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+}
+
+.stage__grid {
+  width: 100%;
+}
+
+.wordmark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(28% - 130px);
+  /* Ниже вырезанного переднего плана: надпись должна уходить за кукол */
+  z-index: 2;
+  text-align: center;
+}
+
+.wordmark__eyebrow {
+  margin: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--on-photo-soft);
+}
+
+.wordmark__title {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-display);
+  /* 12.6vw и потолок 11rem: при отношении ширины к кеглю 7,62 надпись садится ровно в ширину контейнера */
+  font-size: clamp(2.4rem, 12.6vw, 11rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wordmark__sub {
+  margin: 1.1rem auto 0;
+  max-width: 26rem;
+  font-size: 0.9rem;
+  color: var(--on-photo-soft);
+}
+
+.scroll {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 60%;
+  z-index: 4;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--on-photo-soft);
+  writing-mode: vertical-rl;
+}
+
+.scroll__line {
+  width: 1px;
+  height: 3.5rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+}
+
+.strip {
+  position: relative;
+  z-index: 4;
+  margin-bottom: 1.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 18px;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  color: var(--ink);
+}
+
+.strip__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.strip__item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.1rem 1.35rem;
+}
+
+.strip__item + .strip__item {
+  border-left: 1px solid var(--line);
+}
+
+.strip__icon {
+  flex: none;
+  /* Файлы приведены к квадрату, поэтому в ряду все весят одинаково.
+     Мельче 44px не берём: у значка «100% оригинал» надпись внутри картинки */
+  width: clamp(2.75rem, 1.5rem + 1.9vw, 3.5rem);
+  height: auto;
+}
+
+.strip__title {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.strip__text {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+/* Плашка анонса и меню начинают соприкасаться раньше планшета */
+@media (max-width: 1280px) {
+  .announce {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .menu {
+    display: none;
+  }
+
+  .icons__burger {
+    display: grid;
+  }
+
+  .topbar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .stage {
+    align-items: center;
+  }
+
+  .stage__grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5rem;
+    text-align: center;
+  }
+
+  .wordmark {
+    position: static;
+    max-width: 26rem;
+  }
+
+  .wordmark {
+    order: -1;
+  }
+
+  .scroll {
+    display: none;
+  }
+
+  .strip__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .strip__item:nth-child(3) {
+    border-left: 0;
+  }
+
+  .strip__item:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 560px) {
+  .wordmark__title {
+    /* На узком экране 12.6vw выносит надпись за поля контейнера */
+    font-size: 11.5vw;
+    letter-spacing: 0.04em;
+  }
+
+  .strip__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .strip__item + .strip__item {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* --- Каталог ------------------------------------------------------------ */
+
+/* Шапка на первом экране лежит поверх снимка и потому белая. На светлой
+   странице те же классы нужно перекрасить, иначе она пропадает */
+.page-paper {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--line);
+  background: rgba(244, 239, 232, 0.88);
+  backdrop-filter: blur(12px);
+}
+
+.topbar--paper {
+  color: var(--ink);
+}
+
+.topbar--paper .brand__tagline,
+.topbar--paper .menu__link {
+  color: var(--ink-soft);
+}
+
+.topbar--paper .menu__link:hover,
+.topbar--paper .menu__link--here {
+  color: var(--ink);
+}
+
+.topbar--paper .announce {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink-soft);
+}
+
+.topbar--paper .icons__button {
+  color: var(--ink);
+}
+
+.topbar--paper .icons__button:hover {
+  background: rgba(58, 53, 47, 0.07);
+}
+
+.lead {
+  padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(1.5rem, 1rem + 2vw, 2.5rem);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.lead__title {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.lead__text {
+  max-width: 34rem;
+  margin: 1rem 0 0;
+  color: var(--ink-soft);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+}
+
+.filters__brands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.chip--on {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.sorter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.sorter__select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 0.85rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.counter {
+  margin: 1.1rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted, var(--ink-soft));
+}
+
+.goods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 0.5rem + 1.4vw, 1.75rem);
+  margin-top: 1.5rem;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.card:hover {
+  border-color: var(--accent-warm);
+  transform: translateY(-4px);
+}
+
+.card__media {
+  display: block;
+  overflow: hidden;
+  /* Родная пропорция съёмки: у товарных фото 2:3, и квадратный слот
+     срезал бы куклам головы или ноги */
+  aspect-ratio: 2 / 3;
+  background: var(--paper);
+}
+
+.card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.5s ease;
+}
+
+.card:hover .card__media img {
+  scale: 1.04;
+}
+
+.card__body {
+  padding: 0.9rem 1.1rem 1.2rem;
+}
+
+.card__brand {
+  margin: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.card__name {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.card__price {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Кнопка живёт под кромкой карточки и выезжает на наведение: в сетке из
+   двенадцати штук постоянные кнопки перетягивают внимание с самих кукол */
+.card__buy {
+  position: absolute;
+  left: 1.1rem;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0;
+  translate: 0 0.8rem;
+  transition: opacity 0.25s ease, translate 0.25s ease;
+}
+
+.card:hover .card__buy,
+.card__buy:focus-visible {
+  opacity: 1;
+  translate: 0;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding-block: clamp(2rem, 1rem + 3vw, 3.5rem);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.95rem 2.2rem;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button--ghost {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  transition: border-color 0.2s ease;
+}
+
+.button--ghost:hover {
+  border-color: var(--accent);
+}
+
+.foot {
+  padding-block: 1.6rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.foot__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+@media (max-width: 1100px) {
+  .goods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .goods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card__name {
+    font-size: 1.1rem;
+  }
+
+  /* На тач-экране наведения нет, и кнопка иначе не появится никогда */
+  .card__buy {
+    position: static;
+    margin: 0 1.1rem 1.1rem;
+    opacity: 1;
+    translate: 0;
+  }
+
+  .filters {
+    justify-content: flex-start;
+  }
+}
+
+/* --- Второй экран главной: полка каталога ------------------------------- */
+
+.shelf {
+  padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+}
+
+.shelf__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(1.75rem, 1rem + 2vw, 3rem);
+}
+
+.shelf__title {
+  margin: 0.8rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.shelf__all {
+  flex: none;
+}
+
+@media (max-width: 560px) {
+  .shelf__all {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* --- Старт продаж: дроп ----------------------------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.drop {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
+  color: var(--drop-text);
+  background:
+    radial-gradient(circle at 94% 4%, rgba(230, 201, 180, 0.16), transparent 30rem),
+    var(--drop-bg);
+}
+
+.drop::before {
+  position: absolute;
+  top: -13rem;
+  right: -10rem;
+  width: 32rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--drop-line);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.drop__shell {
+  position: relative;
+}
+
+.drop__header {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(34rem, 1.1fr);
+  gap: clamp(3rem, 2rem + 5vw, 7rem);
+  align-items: end;
+  padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
+  border-bottom: 1px solid var(--drop-line);
+}
+
+.drop__eyebrow,
+.drop__status,
+.drop__caption,
+.drop__meta,
+.drop__brand,
+.drop__quantity,
+.drop__unit {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.drop__eyebrow {
+  color: var(--drop-accent);
+}
+
+.drop__title {
+  max-width: 12ch;
+  margin: 1rem 0 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 2rem + 4vw, 5.8rem);
+  font-weight: 300;
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+}
+
+.drop__lead {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--drop-muted);
+  font-size: clamp(0.92rem, 0.86rem + 0.2vw, 1.05rem);
+}
+
+.drop__status {
+  margin-bottom: 1.25rem;
+  color: var(--drop-muted);
+}
+
+.drop__timer {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--drop-line);
+  border-bottom: 1px solid var(--drop-line);
+}
+
+.drop__time {
+  position: relative;
+  min-width: 0;
+  padding: 1.2rem clamp(0.45rem, 0.15rem + 1vw, 1rem) 1.1rem;
+  text-align: center;
+}
+
+.drop__time + .drop__time {
+  border-left: 1px solid var(--drop-line);
+}
+
+.drop__number {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 1.8rem + 4vw, 5.5rem);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.drop__unit {
+  display: block;
+  margin-top: 0.8rem;
+  color: var(--drop-muted);
+  font-size: 0.62rem;
+}
+
+.drop[data-drop-state="live"] .drop__number {
+  color: var(--drop-accent);
+}
+
+.drop__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(23rem, 0.85fr);
+  gap: clamp(2rem, 1rem + 5vw, 7rem);
+  padding-top: clamp(3rem, 2rem + 3vw, 5rem);
+}
+
+.drop__section-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.drop__caption {
+  color: var(--drop-accent);
+}
+
+.drop__meta,
+.drop__quantity,
+.drop__brand {
+  color: var(--drop-muted);
+}
+
+.drop__list,
+.drop__steps {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.drop__item {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.75fr) minmax(12rem, 1.3fr) auto;
+  gap: 1.25rem;
+  align-items: baseline;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--drop-line);
+}
+
+.drop__product {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 1.1rem + 1vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.drop__quantity {
+  text-align: right;
+}
+
+.drop__reserve {
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  color: var(--drop-accent-ink);
+  background: var(--drop-accent);
+  border-radius: var(--drop-radius-lg);
+}
+
+.drop__reserve .drop__caption {
+  color: currentColor;
+  opacity: 0.68;
+}
+
+.drop__reserve-focus {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-block: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+}
+
+.drop__reserve-value {
+  font-family: var(--font-display);
+  font-size: clamp(5.5rem, 4rem + 5vw, 8rem);
+  font-weight: 300;
+  line-height: 0.7;
+  letter-spacing: -0.06em;
+}
+
+.drop__reserve-copy {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.drop__step {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.75rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid rgba(58, 53, 47, 0.18);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.drop__step span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.56;
+}
+
+.drop__note {
+  margin: 1.3rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.55;
+  opacity: 0.68;
+}
+
+@media (max-width: 1024px) {
+  .drop__header,
+  .drop__content {
+    grid-template-columns: 1fr;
+  }
+
+  .drop__header {
+    gap: 2.5rem;
+  }
+
+  .drop__countdown {
+    max-width: 47rem;
+  }
+
+  .drop__reserve {
+    max-width: 42rem;
+  }
+}
+
+@media (max-width: 620px) {
+  .drop::before {
+    top: -8rem;
+    right: -12rem;
+    width: 25rem;
+  }
+
+  .drop__title {
+    font-size: clamp(2.75rem, 12vw, 4rem);
+  }
+
+  .drop__number {
+    font-size: clamp(2.7rem, 12vw, 4rem);
+  }
+
+  .drop__unit {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .drop__item {
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem 1rem;
+  }
+
+  .drop__brand {
+    grid-column: 1 / -1;
+  }
+
+  .drop__quantity {
+    align-self: end;
+  }
+
+  .drop__reserve {
+    border-radius: var(--drop-radius-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop::before {
+    display: none;
+  }
+}
